@@ -1605,18 +1605,16 @@ extension type NumberSchema.fromMap(Map<String, Object?> _value)
         ),
       );
     }
-    if (multipleOf case final multOf? when multOf != 0) {
-      final remainder = data / multOf;
-      if ((remainder - remainder.round()).abs() > 1e-9) {
-        isValid = false;
-        accumulatedFailures.add(
-          ValidationError(
-            ValidationErrorType.multipleOfInvalid,
-            path: currentPath,
-            details: 'Value $data is not a multiple of $multipleOf',
-          ),
-        );
-      }
+    if (multipleOf case final multOf?
+        when multOf != 0 && !_isMultipleOf(data, multOf)) {
+      isValid = false;
+      accumulatedFailures.add(
+        ValidationError(
+          ValidationErrorType.multipleOfInvalid,
+          path: currentPath,
+          details: 'Value $data is not a multiple of $multipleOf',
+        ),
+      );
     }
     return isValid;
   }
@@ -1737,7 +1735,7 @@ extension type IntegerSchema.fromMap(Map<String, Object?> _value)
       );
     }
     if (multipleOf case final multOf?
-        when multOf != 0 && (data % multOf != 0)) {
+        when multOf != 0 && !_isMultipleOf(data, multOf)) {
       isValid = false;
       accumulatedFailures.add(
         ValidationError(
@@ -2061,6 +2059,17 @@ extension type ConstSchema.fromMap(Map<String, Object?> _value)
 
   /// The description for this constant value.
   String? get description => _value[Keys.description] as String?;
+}
+
+/// Whether [data] is a multiple of [multipleOf].
+///
+/// Two integers are checked exactly. Otherwise the quotient is allowed a small
+/// tolerance, since floating point division is inexact: `1 % 0.1` is not `0`
+/// even though 1 is a multiple of 0.1.
+bool _isMultipleOf(num data, num multipleOf) {
+  if (data is int && multipleOf is int) return data % multipleOf == 0;
+  final quotient = data / multipleOf;
+  return (quotient - quotient.roundToDouble()).abs() <= 1e-9;
 }
 
 HashSet<ValidationError> _createHashSet() {

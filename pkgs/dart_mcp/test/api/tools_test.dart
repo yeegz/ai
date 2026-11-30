@@ -1736,6 +1736,19 @@ void main() {
         ]);
       });
 
+      test('multipleOf - fractional', () {
+        final schema = IntegerSchema(multipleOf: 0.1);
+        for (final value in [1, 3, 7, 10]) {
+          expectFailuresMatch(schema, value, [], reason: '$value');
+        }
+        expectFailuresMatch(IntegerSchema(multipleOf: 0.4), 3, [
+          ValidationError(
+            ValidationErrorType.multipleOfInvalid,
+            path: const [],
+          ),
+        ]);
+      });
+
       test('multipleOf zero is ignored (IntegerSchema)', () {
         // JSON Schema spec says multipleOf MUST be > 0.
         // Current implementation ignores multipleOf if it's 0.

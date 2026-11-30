@@ -8,6 +8,9 @@
   `CallToolResult` and `ToolResultContent` factories instead of dropping it.
 - Make `elicitationId` optional on `ElicitRequest.url`, since 2026-07-28
   removed it. A 2025-11-25 client still gets one, filled in when left out.
+- Accept integers that are a multiple of a fractional `multipleOf` in
+  `IntegerSchema` validation, such as `1` for `0.1`, using the same floating
+  point tolerance as `NumberSchema`.
 
 ## 0.6.0-beta.0
 
